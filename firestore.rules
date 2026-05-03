@@ -1,0 +1,84 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    // --- Entity Validations ---
+
+    function isValidPart(data) {
+      return data.keys().hasAll(['sku', 'name', 'quantity', 'minStock', 'price']) &&
+             data.sku is string && data.sku.size() <= 100 &&
+             data.name is string && data.name.size() <= 200 &&
+             data.quantity is number &&
+             data.minStock is number &&
+             data.price is number;
+    }
+
+    function isValidServiceOrder(data) {
+      return data.keys().hasAll(['customerName', 'vehicle', 'plate', 'status']) &&
+             data.customerName is string && data.customerName.size() <= 200 &&
+             data.status in ['open', 'in_progress', 'completed', 'cancelled'];
+    }
+
+    function isValidAppointment(data) {
+      return data.keys().hasAll(['customerName', 'date', 'serviceType', 'status']) &&
+             data.customerName is string && data.customerName.size() <= 200 &&
+             data.status in ['pending', 'confirmed', 'cancelled'];
+    }
+
+    function isValidInventoryLog(data) {
+      return data.keys().hasAll(['partId', 'userId', 'type', 'quantity', 'timestamp']) &&
+             data.type in ['entry', 'exit', 'adjustment'] &&
+             data.userId == request.auth.uid;
+    }
+
+    // --- Collection Rules ---
+
+    match /parts/{partId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidPart(incoming());
+      allow update: if isSignedIn() && isValidPart(incoming());
+      allow delete: if false; // Inventory usually shouldn't be deleted, only adjusted.
+    }
+
+    match /service_orders/{orderId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidServiceOrder(incoming());
+      allow update: if isSignedIn() && isValidServiceOrder(incoming());
+      allow delete: if false;
+    }
+
+    match /appointments/{appId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidAppointment(incoming());
+      allow update: if isSignedIn() && isValidAppointment(incoming());
+      allow delete: if isSignedIn();
+    }
+
+    match /inventory_logs/{logId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidInventoryLog(incoming());
+      allow update, delete: if false; // Logs are immutable.
+    }
+  }
+}

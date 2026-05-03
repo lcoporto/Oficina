@@ -1,0 +1,86 @@
+{
+  "entities": {
+    "Part": {
+      "title": "Part",
+      "description": "An automotive part in the inventory.",
+      "type": "object",
+      "properties": {
+        "sku": { "type": "string" },
+        "name": { "type": "string" },
+        "category": { "type": "string" },
+        "brand": { "type": "string" },
+        "compatibility": { "type": "string", "description": "Vehicle models and years." },
+        "quantity": { "type": "number" },
+        "minStock": { "type": "number", "description": "Threshold for low stock alerts." },
+        "price": { "type": "number" },
+        "imageUrl": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sku", "name", "quantity"]
+    },
+    "ServiceOrder": {
+      "title": "Service Order",
+      "description": "A workshop service order.",
+      "type": "object",
+      "properties": {
+        "customerName": { "type": "string" },
+        "vehicle": { "type": "string" },
+        "plate": { "type": "string" },
+        "description": { "type": "string" },
+        "status": { "type": "string", "enum": ["open", "in_progress", "completed", "cancelled"] },
+        "parts": { "type": "array", "items": { "type": "object" } },
+        "totalCost": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["customerName", "status"]
+    },
+    "InventoryLog": {
+      "title": "Inventory Log",
+      "description": "Trail of stock movements.",
+      "type": "object",
+      "properties": {
+        "partId": { "type": "string" },
+        "userId": { "type": "string" },
+        "type": { "type": "string", "enum": ["entry", "exit", "adjustment"] },
+        "quantity": { "type": "number" },
+        "serviceOrderId": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["partId", "userId", "type", "quantity", "timestamp"]
+    },
+    "Appointment": {
+      "title": "Appointment",
+      "description": "A scheduled service from a client.",
+      "type": "object",
+      "properties": {
+        "customerName": { "type": "string" },
+        "phone": { "type": "string" },
+        "vehicle": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "serviceType": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "cancelled"] }
+      },
+      "required": ["customerName", "date", "serviceType", "status"]
+    }
+  },
+  "firestore": {
+    "parts": {
+      "schema": "Part",
+      "description": "Collection of automotive parts."
+    },
+    "service_orders": {
+      "schema": "ServiceOrder",
+      "description": "Collection of service orders."
+    },
+    "inventory_logs": {
+      "schema": "InventoryLog",
+      "description": "Log of all inventory movements."
+    },
+    "appointments": {
+      "schema": "Appointment",
+      "description": "Scheduled appointments."
+    }
+  }
+}

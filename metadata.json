@@ -1,0 +1,6 @@
+{
+  "name": "AutoStock",
+  "description": "Sistema de gestão inteligente para oficinas mecânicas com identificação de peças por IA e controle de inventário em tempo real.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": []
+}
